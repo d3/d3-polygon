@@ -30,3 +30,18 @@ it("polygonCentroid(polygon) returns the expected value for a very large polygon
   for (let value = stop - step; value >= 0; value -= step) points.push([value, 0]);
   assert.deepStrictEqual(polygonCentroid(points), [49999999.75000187, 49999999.75001216]);
 });
+
+it("polygonCentroid(polygon) returns the expected value for a polygon far from the origin", () => {
+  for (const t of [1e7, 1e8, 1e12]) {
+    assert.deepStrictEqual(polygonCentroid([[t, t], [t, t + 1], [t + 1, t + 1], [t + 1, t]]), [t + 0.5, t + 0.5]);
+  }
+});
+
+it("polygonCentroid(polygon) returns [NaN, NaN] for an empty polygon", () => {
+  assert.deepStrictEqual(polygonCentroid([]), [NaN, NaN]);
+});
+
+it("polygonCentroid(polygon) returns [NaN, NaN] for a polygon with fewer than three vertices", () => {
+  assert.deepStrictEqual(polygonCentroid([[1, 2]]), [NaN, NaN]);
+  assert.deepStrictEqual(polygonCentroid([[1, 2], [3, 4]]), [NaN, NaN]);
+});
