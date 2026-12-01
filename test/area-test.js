@@ -30,3 +30,18 @@ it("polygonArea(polygon) returns the expected value for a very large polygon", (
   for (let value = stop - step; value >= 0; value -= step) points.push([value, 0]);
   assert.strictEqual(polygonArea(points), 1e16 - 5e7);
 });
+
+it("polygonArea(polygon) returns the expected value for a polygon far from the origin", () => {
+  for (const t of [1e7, 1e8, 1e12]) {
+    assert.strictEqual(polygonArea([[t, t], [t, t + 1], [t + 1, t + 1], [t + 1, t]]), 1);
+  }
+});
+
+it("polygonArea(polygon) returns zero for an empty polygon", () => {
+  assert.strictEqual(polygonArea([]), 0);
+});
+
+it("polygonArea(polygon) returns zero for a polygon with fewer than three vertices", () => {
+  assert.strictEqual(polygonArea([[1, 2]]), 0);
+  assert.strictEqual(polygonArea([[1, 2], [3, 4]]), 0);
+});
