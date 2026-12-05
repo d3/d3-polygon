@@ -1,7 +1,9 @@
 import cross from "./cross.js";
 
+// Returns -1, 0 or 1 rather than a difference of coordinates: in V8, a
+// non-integer return value is allocated on the heap at each comparison.
 function lexicographicOrder(a, b) {
-  return a[0] - b[0] || a[1] - b[1];
+  return (a[0] > b[0]) - (a[0] < b[0]) || (a[1] > b[1]) - (a[1] < b[1]);
 }
 
 export default function(points) {
