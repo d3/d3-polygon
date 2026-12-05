@@ -33,15 +33,14 @@ export default function(points) {
   var upperIndexes = computeHullIndexes(sortedPoints, 1),
       lowerIndexes = computeHullIndexes(sortedPoints, -1);
 
-  // Construct the hull polygon, removing possible duplicate endpoints.
-  var skipLeft = lowerIndexes[0] === upperIndexes[0],
-      skipRight = lowerIndexes[lowerIndexes.length - 1] === upperIndexes[upperIndexes.length - 1],
-      hull = [];
+  // Construct the hull polygon. Both hulls start at the first sorted point and
+  // end at the last one: skip these endpoints in the lower hull.
+  var hull = [];
 
   // Add upper hull in right-to-l order.
   // Then add lower hull in left-to-right order.
   for (i = upperIndexes.length - 1; i >= 0; --i) hull.push(points[sortedPoints[upperIndexes[i]][2]]);
-  for (i = +skipLeft; i < lowerIndexes.length - skipRight; ++i) hull.push(points[sortedPoints[lowerIndexes[i]][2]]);
+  for (i = 1; i < lowerIndexes.length - 1; ++i) hull.push(points[sortedPoints[lowerIndexes[i]][2]]);
 
   return hull;
 }
