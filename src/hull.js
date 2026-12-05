@@ -4,43 +4,38 @@ function lexicographicOrder(a, b) {
   return a[0] - b[0] || a[1] - b[1];
 }
 
-// Computes the upper (sign = 1) or lower (sign = -1) convex hull per the monotone chain algorithm.
-// Assumes points.length >= 3, is sorted by x, unique in y.
-// Returns an array of indices into points in left-to-right order.
-function computeHullIndexes(points, sign) {
-  const n = points.length,
-      indexes = [0, 1];
-  let size = 2, i;
-
-  for (i = 2; i < n; ++i) {
-    while (size > 1 && sign * cross(points[indexes[size - 2]], points[indexes[size - 1]], points[i]) <= 0) --size;
-    indexes[size++] = i;
-  }
-
-  return indexes.slice(0, size); // remove popped points
-}
-
 export default function(points) {
   if ((n = points.length) < 3) return null;
 
   var i,
       n,
-      sortedPoints = new Array(n);
+      p,
+      sortedPoints = new Array(n),
+      upper = [],
+      lower = [],
+      u = 0,
+      l = 0,
+      hull = [];
 
   for (i = 0; i < n; ++i) sortedPoints[i] = [+points[i][0], +points[i][1], i];
   sortedPoints.sort(lexicographicOrder);
 
-  var upperIndexes = computeHullIndexes(sortedPoints, 1),
-      lowerIndexes = computeHullIndexes(sortedPoints, -1);
+  // Compute the upper and lower convex hulls per the monotone chain algorithm,
+  // as stacks of sorted points in left-to-right order, of sizes u and l.
+  for (i = 0; i < n; ++i) {
+    p = sortedPoints[i];
+    while (u > 1 && cross(upper[u - 2], upper[u - 1], p) <= 0) --u;
+    upper[u++] = p;
+    while (l > 1 && cross(lower[l - 2], lower[l - 1], p) >= 0) --l;
+    lower[l++] = p;
+  }
 
   // Construct the hull polygon. Both hulls start at the first sorted point and
   // end at the last one: skip these endpoints in the lower hull.
-  var hull = [];
-
-  // Add upper hull in right-to-l order.
+  // Add upper hull in right-to-left order.
   // Then add lower hull in left-to-right order.
-  for (i = upperIndexes.length - 1; i >= 0; --i) hull.push(points[sortedPoints[upperIndexes[i]][2]]);
-  for (i = 1; i < lowerIndexes.length - 1; ++i) hull.push(points[sortedPoints[lowerIndexes[i]][2]]);
+  while (u) hull.push(points[upper[--u][2]]);
+  for (i = 1; i < l - 1; ++i) hull.push(points[lower[i][2]]);
 
   return hull;
 }
