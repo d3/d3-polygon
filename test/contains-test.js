@@ -23,3 +23,7 @@ it("polygonContains(polygon, point) returns the expected value for open clockwis
   assert.strictEqual(polygonContains([[0, 0], [1, 0], [1, 1], [0, 1]], [0.5, 0.5]), true);
   assert.strictEqual(polygonContains([[1, 1], [3, 2], [2, 3]], [1.5, 1.5]), true);
 });
+
+it("polygonContains returns false for an empty polygon", () => {
+  assert.strictEqual(polygonContains([], [0, 0]), false);
+});

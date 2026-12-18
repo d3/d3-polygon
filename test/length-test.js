@@ -19,3 +19,7 @@ it("polygonLength(polygon) returns the expected value for open clockwise polygon
   assert.strictEqual(polygonLength([[0, 0], [1, 0], [1, 1], [0, 1]]), 4);
   assert.strictEqual(polygonLength([[1, 1], [3, 2], [2, 3]]), Math.sqrt(20) + Math.sqrt(2));
 });
+
+it("polygonLength returns zero for an empty polygon", () => {
+  assert.strictEqual(polygonLength([]), 0);
+});
