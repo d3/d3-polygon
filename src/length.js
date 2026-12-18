@@ -1,4 +1,5 @@
 export default function(polygon) {
+  if (!polygon.length) return 0;
   var i = -1,
       n = polygon.length,
       b = polygon[n - 1],
