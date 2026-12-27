@@ -1,3 +1,5 @@
+const minNormal = 2 ** -1022;
+
 export default function(polygon, point) {
   var n = polygon.length,
       p = polygon[n - 1],
@@ -8,7 +10,15 @@ export default function(polygon, point) {
 
   for (var i = 0; i < n; ++i) {
     p = polygon[i], x1 = p[0], y1 = p[1];
-    if (((y1 > y) !== (y0 > y)) && (x < (x0 - x1) * (y - y1) / (y0 - y1) + x1)) inside = !inside;
+    if ((y1 > y) !== (y0 > y)) {
+      const dx = x0 - x1, dy = y - y1, height = y0 - y1;
+      const product = dx * dy;
+      // Use the bounded fraction if the product loses precision but the fraction does not.
+      const offset = !isFinite(product) || (Math.abs(product) < minNormal && Math.abs(dy / height) >= minNormal)
+          ? dx * (dy / height)
+          : product / height;
+      if (x < offset + x1) inside = !inside;
+    }
     x0 = x1, y0 = y1;
   }
 
